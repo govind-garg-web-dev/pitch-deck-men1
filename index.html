@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VelvetLine - Pitch Deck</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #121212;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent: #10b981; /* Premium Emerald Green */
+            --accent-glow: rgba(16, 185, 129, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Prevent scrolling, use slide navigation */
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Slide Container */
+        .deck-container {
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Individual Slide */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 4rem;
+            transform: scale(0.95);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        ul {
+            list-style: none;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        li {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Layout Utilities */
+        .content-box {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 12px;
+            border: 1px solid #222;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .financial-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            border-bottom: 1px solid #333;
+            padding: 0.5rem 0;
+        }
+
+        .financial-row:last-child {
+            border-bottom: none;
+        }
+
+        .tag {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            border: 1px solid var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 20;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.8rem 1.5rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+            z-index: 30;
+        }
+
+        .slide-counter {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 2rem;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        /* Specific Slide Styling */
+        .title-slide h1 {
+            font-size: 5rem;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            background: linear-gradient(to right, #fff, #999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .big-stat {
+            font-size: 3rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+        
+        /* Pricing Cards */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            width: 100%;
+        }
+        .price-card {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .price-card.premium {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="deck-container" id="deck">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>VelvetLine</h1>
+            <div class="subtitle">Verified Conversation Partners</div>
+            <p style="margin-top: 2rem;">Private. Safe. 24/7.</p>
+            <p>For men who need someone to talk to — without judgement.</p>
+            <div class="tag" style="margin-top: 1rem;">No Number Sharing</div>
+            <div class="tag" style="margin-top: 1rem;">No Meetups</div>
+            <div class="tag" style="margin-top: 1rem;">Strict Boundaries</div>
+        </div>
+
+        <!-- Slide 2: The Problem -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Problem</h2>
+                <h3 class="highlight">Modern loneliness is an invisible epidemic for men.</h3>
+                <ul>
+                    <li>Men often don’t have a safe outlet.</li>
+                    <li>Friends are unavailable or judgemental.</li>
+                    <li>Therapy feels expensive, slow, and stigmatized.</li>
+                    <li>Late-night overthinking creates silent suffering.</li>
+                    <li>Men crave warmth and presence but don't know where to go.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: The Market Gap -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Market Gap (India)</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>What exists today:</h3>
+                        <ul>
+                            <li><span class="highlight">Therapy apps:</span> Clinical, expensive, appointment-based.</li>
+                            <li><span class="highlight">Random social apps:</span> Unsafe, fake profiles.</li>
+                            <li><span class="highlight">Events:</span> Effort-heavy, not private.</li>
+                            <li><span class="highlight">AI Chatbots:</span> Feel fake when emotions are intense.</li>
+                        </ul>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:center; border-left: 1px solid #333;">
+                        <div style="text-align:center;">
+                            <h3>What's Missing:</h3>
+                            <p style="color:var(--accent); font-size: 1.4rem;">A verified, premium, private conversation service that feels human.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: The Insight -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Insight</h2>
+                <p>Men don’t pay for "loneliness help". They pay for:</p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2rem;">
+                    <div class="tag">Instant Availability</div>
+                    <div class="tag">Being Heard</div>
+                    <div class="tag">Emotional Relief</div>
+                    <div class="tag">Consistent Presence</div>
+                    <div class="tag">Feminine Warmth (No Drama)</div>
+                </div>
+                <p style="margin-top: 2rem; font-style: italic;">"They want a safe space — not a social obligation."</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Solution -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Solution</h2>
+                <p>A subscription service that provides private companionship.</p>
+                <ul style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <li>✅ 24/7 WhatsApp-style chat</li>
+                    <li>✅ Verified female conversation partners</li>
+                    <li>✅ Voice notes anytime</li>
+                    <li>✅ No personal numbers shared</li>
+                    <li>✅ Calls included in plan</li>
+                    <li>✅ Strict safety rules + moderation</li>
+                </ul>
+                <p style="margin-top: 2rem; color: var(--accent);">This is not dating. This is emotional support.</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Customer Journey -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>How It Works</h2>
+                <ol style="color: #fff; max-width: 800px; font-size: 1.2rem; line-height: 1.8;">
+                    <li><span class="highlight">Purchase:</span> User buys a plan (Daily / Weekly / Monthly).</li>
+                    <li><span class="highlight">Onboarding:</span> Select needs (breakup, stress, confidence) & tone preference (calm, friendly, strict).</li>
+                    <li><span class="highlight">Match:</span> System assigns a verified conversation partner.</li>
+                    <li><span class="highlight">Connect:</span> Chat & Voice notes start immediately. Calls scheduled based on plan.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 7: Differentiator -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Key Differentiator</h2>
+                <h1 style="font-size: 2.5rem; color: var(--accent);">Verified Women + No Number Sharing</h1>
+                <div class="grid-2" style="margin-top: 2rem;">
+                    <div>
+                        <h3>Users feel safer</h3>
+                        <p>No scams, no bots, no fake profiles.</p>
+                    </div>
+                    <div>
+                        <h3>Partners feel safer</h3>
+                        <p>Privacy protected, boundaries respected.</p>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem; font-weight: bold;">Trust is the product.</p>
+            </div>
+        </div>
+
+        <!-- Slide 8: Privacy Layer -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Privacy Layer</h2>
+                <div class="grid-2">
+                    <div style="border: 1px solid #333; padding: 1rem; border-radius: 8px;">
+                        <h3>Option A (Scale)</h3>
+                        <p class="highlight">In-App Chat + Masked Calls</p>
+                        <ul>
+                            <li>Chat inside proprietary app</li>
+                            <li>VoIP masked calls</li>
+                            <li>Full moderation control</li>
+                        </ul>
+                    </div>
+                    <div style="border: 1px solid var(--accent); padding: 1rem; border-radius: 8px;">
+                        <h3>Option B (MVP)</h3>
+                        <p class="highlight">Company-Owned Numbers</p>
+                        <ul>
+                            <li>Partners use business numbers</li>
+                            <li>Customer never sees personal info</li>
+                            <li>Works instantly without app build</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Demand Proof -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Why Verified Female Partners?</h2>
+                <p>Men respond strongly to:</p>
+                <ul>
+                    <li>Calm tone & emotional patience</li>
+                    <li>Non-judgemental listening</li>
+                    <li>Feminine warmth</li>
+                    <li>Softer communication styles</li>
+                </ul>
+                <p class="highlight">High retention model because it feels human + comforting.</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Use Cases -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Why Men Will Pay</h2>
+                <div class="grid-2">
+                    <ul>
+                        <li>💔 Breakup / Heartbreak recovery</li>
+                        <li>🌙 Late-night overthinking & anxiety</li>
+                        <li>💼 Work pressure & burnout</li>
+                    </ul>
+                    <ul>
+                        <li>🗣️ Confidence-building conversations</li>
+                        <li>😶 Feeling ignored / unseen</li>
+                        <li>🤝 Just needing someone consistent daily</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: What We Are NOT -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Positioning & Legality</h2>
+                <div class="grid-2">
+                    <div style="color: #ef4444;">
+                        <h3>❌ We are NOT</h3>
+                        <ul>
+                            <li>Escorting</li>
+                            <li>Dating App</li>
+                            <li>Sexual Services</li>
+                            <li>Meetups</li>
+                        </ul>
+                    </div>
+                    <div style="color: var(--accent);">
+                        <h3>✅ We ARE</h3>
+                        <ul>
+                            <li>Conversation Platform</li>
+                            <li>Emotional Support</li>
+                            <li>Private Companionship</li>
+                            <li>Structured & Safe</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Pricing -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Pricing Strategy</h2>
+                <div class="pricing-grid">
+                    <div class="price-card">
+                        <h3>1-Day</h3>
+                        <div class="big-stat">₹399</div>
+                        <p>Chat + Voice Notes</p>
+                        <p>1 Call (15m)</p>
+                    </div>
+                    <div class="price-card">
+                        <h3>7-Day</h3>
+                        <div class="big-stat">₹1,999</div>
+                        <p>24/7 Chat</p>
+                        <p>3 Calls/week</p>
+                    </div>
+                    <div class="price-card">
+                        <h3>Standard</h3>
+                        <div class="big-stat">₹4,999</div>
+                        <p>30 Days</p>
+                        <p>12 Calls/month</p>
+                    </div>
+                    <div class="price-card premium">
+                        <h3>Premium</h3>
+                        <div class="big-stat">₹9,999</div>
+                        <p>30 Days</p>
+                        <p>Daily Calls</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Revenue Model -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Revenue Model</h2>
+                <ul>
+                    <li><span class="highlight">Subscriptions:</span> Core revenue stream.</li>
+                    <li><span class="highlight">Add-ons:</span> Extra call minutes.</li>
+                    <li><span class="highlight">Priority:</span> Faster response upgrade.</li>
+                    <li><span class="highlight">Retention:</span> "Same partner always" fee.</li>
+                    <li><span class="highlight">Gifting:</span> "Support for a friend" packs.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: Partner Model -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Supply Model: Wholesale</h2>
+                <p>Partners are paid monthly (Fixed + Incentive). No commission-only.</p>
+                <div style="margin-top: 2rem; text-align: left; width: 100%;">
+                    <div class="financial-row">
+                        <span>Base Monthly Payout</span>
+                        <span class="highlight">₹18,000 – ₹35,000</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Incentives</span>
+                        <span class="highlight">Performance + Retention Bonus</span>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem;">Creates predictable costs and stable supply.</p>
+            </div>
+        </div>
+
+        <!-- Slide 15: Capacity -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Partner Capacity</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>Standard Tier</h3>
+                        <p class="highlight">10–15 Customers / Partner</p>
+                        <p>Lower call load allows for more concurrent users.</p>
+                    </div>
+                    <div>
+                        <h3>Premium Tier</h3>
+                        <p class="highlight">4–6 Customers / Partner</p>
+                        <p>Daily calls require lower ratios to prevent burnout.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Hiring & Verification -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Trust Layer: Verification</h2>
+                <ul>
+                    <li>🆔 Government ID Verification (Private)</li>
+                    <li>📸 Live Selfie Verification</li>
+                    <li>🗣️ Short Onboarding Interview</li>
+                    <li>📝 Contract + NDA</li>
+                    <li>🎓 Code of Conduct Training</li>
+                </ul>
+                <p class="highlight" style="margin-top: 1rem;">Only verified partners go live.</p>
+            </div>
+        </div>
+
+        <!-- Slide 17: Training -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Partner SOP System</h2>
+                <p>Service quality is standardized via training:</p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;">
+                    <div class="tag">Listening Frameworks</div>
+                    <div class="tag">Boundaries & Refusal Scripts</div>
+                    <div class="tag">De-escalation Methods</div>
+                    <div class="tag">Handling Clinginess</div>
+                    <div class="tag">Responsible Upselling</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Moderation -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Moderation & Safety</h2>
+                <ul>
+                    <li>🚩 Keyword flags (abuse/threats)</li>
+                    <li>🚫 Immediate block tools</li>
+                    <li>👀 Supervisor oversight</li>
+                    <li>⚠️ Warning → Suspension → Ban policy</li>
+                    <li>🧠 Mental health escalation SOP</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: Unit Economics (Standard) -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Unit Economics: Standard Plan</h2>
+                <p>Price: ₹4,999/mo | Avg usage: 8 hours/mo</p>
+                <div style="width: 100%; margin-top: 2rem;">
+                    <div class="financial-row">
+                        <span>Revenue</span>
+                        <span>₹4,999</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Cost (Partner Time @ ₹200/hr)</span>
+                        <span style="color: #ef4444;">- ₹1,600</span>
+                    </div>
+                    <div class="financial-row" style="border-top: 1px solid var(--accent);">
+                        <span class="highlight">Gross Profit</span>
+                        <span class="highlight">₹3,399 (68%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: Unit Economics (Premium) -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Unit Economics: Premium Plan</h2>
+                <p>Price: ₹9,999/mo | Avg usage: 25 hours/mo</p>
+                <div style="width: 100%; margin-top: 2rem;">
+                    <div class="financial-row">
+                        <span>Revenue</span>
+                        <span>₹9,999</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Cost (Partner Time @ ₹200/hr)</span>
+                        <span style="color: #ef4444;">- ₹5,000</span>
+                    </div>
+                    <div class="financial-row" style="border-top: 1px solid var(--accent);">
+                        <span class="highlight">Gross Profit</span>
+                        <span class="highlight">₹4,999 (50%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Blended Margins -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Blended Gross Margins</h2>
+                <p>Assuming a realistic mix of customers:</p>
+                <ul>
+                    <li>60% Standard Users</li>
+                    <li>30% Weekly Users</li>
+                    <li>10% Premium Users</li>
+                </ul>
+                <h3 style="margin-top: 2rem; color: var(--accent); font-size: 2.5rem;">55% – 70%</h3>
+                <p>Dependent on call minutes utilized.</p>
+            </div>
+        </div>
+
+        <!-- Slide 22: Scenario Analysis -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Scenario: 100 Customers</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>Revenue</h3>
+                        <div class="financial-row"><span>70 Standard</span> <span>₹3.5L</span></div>
+                        <div class="financial-row"><span>20 Weekly</span> <span>₹40k</span></div>
+                        <div class="financial-row"><span>10 Premium</span> <span>₹1L</span></div>
+                        <div class="financial-row highlight"><span>Total</span> <span>₹4.9L</span></div>
+                    </div>
+                    <div>
+                        <h3>Costs (COGS)</h3>
+                        <div class="financial-row"><span>Partner Payouts</span> <span>₹1.76L</span></div>
+                        <div class="financial-row highlight" style="margin-top: 3.2rem;"><span>Gross Profit</span> <span>₹3.13L</span></div>
+                        <p style="text-align: right; color: var(--accent);">~64% Margin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Operating Costs -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Operating Costs (Monthly)</h2>
+                <ul>
+                    <li>Supervisor / Ops Manager: ₹40k - ₹60k</li>
+                    <li>Tools / CRM / Numbers: ₹10k - ₹25k</li>
+                    <li>Marketing: ₹60k - ₹1.5L</li>
+                    <li>Legal / Compliance: ₹10k - ₹20k</li>
+                </ul>
+                <div style="margin-top: 2rem; border: 1px solid var(--accent); padding: 1rem; border-radius: 8px;">
+                    <h3 class="highlight">Expected Net Profit (100 Users)</h3>
+                    <p style="margin:0; font-size: 1.5rem;">₹1.2 Lakh – ₹2.5 Lakh / month</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: CAC & Payback -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>CAC + Payback</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>CAC (India)</h3>
+                        <p class="highlight">₹200 – ₹1,500</p>
+                        <p>Depends on creator partnerships vs ads.</p>
+                    </div>
+                    <div>
+                        <h3>Payback Period</h3>
+                        <ul>
+                            <li>Weekly Plan: <span class="highlight">Instant</span></li>
+                            <li>Standard Plan: <span class="highlight">Month 1</span></li>
+                            <li>Premium Plan: <span class="highlight">Month 1</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem;">Very strong cashflow business.</p>
+            </div>
+        </div>
+
+        <!-- Slide 25: Marketing Positioning -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Marketing: No Shame Angle</h2>
+                <p>We do NOT market as "talk to girls". We market as:</p>
+                <ul>
+                    <li>"Your private support line"</li>
+                    <li>"Someone to talk to at night"</li>
+                    <li>"Stress relief conversations"</li>
+                    <li>"Breakup support"</li>
+                    <li>"Confidence practice"</li>
+                </ul>
+                <p class="highlight">Keeps brand premium + avoids controversy.</p>
+            </div>
+        </div>
+
+        <!-- Slide 26: Growth Channels -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Growth Channels</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>Acquisition</h3>
+                        <ul>
+                            <li>Instagram Reels + Story Ads</li>
+                            <li>YouTube Shorts</li>
+                            <li>Breakup/Self-help creators</li>
+                            <li>Late-night meme pages</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Retention</h3>
+                        <ul>
+                            <li>Daily check-ins</li>
+                            <li>Partner continuity</li>
+                            <li>Weekly progress summary</li>
+                            <li>Streaks + Rewards</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 27: Roadmap -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Scaling Roadmap</h2>
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <div style="flex:1; border-top: 2px solid #555; padding-top: 1rem;">
+                        <h3 class="highlight">Phase 1 (MVP)</h3>
+                        <p>0-30 Days</p>
+                        <p style="font-size: 0.9rem;">Company WhatsApps. 10 Partners. 100 Users.</p>
+                    </div>
+                    <div style="flex:1; border-top: 2px solid var(--accent); padding-top: 1rem;">
+                        <h3 class="highlight">Phase 2 (Process)</h3>
+                        <p>30-90 Days</p>
+                        <p style="font-size: 0.9rem;">SOP Training. Supervisors. 500 Users.</p>
+                    </div>
+                    <div style="flex:1; border-top: 2px solid #555; padding-top: 1rem;">
+                        <h3 class="highlight">Phase 3 (Tech)</h3>
+                        <p>90-180 Days</p>
+                        <p style="font-size: 0.9rem;">In-App Chat. Masked Calls. Auto-Matching.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 28: Competition -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Competitive Landscape</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>The Alternatives</h3>
+                        <ul style="color: #a0a0a0;">
+                            <li>Therapy Platforms (Too Clinical)</li>
+                            <li>Dating Apps (Too exhausting)</li>
+                            <li>Anon Chat Apps (Too unsafe)</li>
+                            <li>AI Chatbots (Too fake)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Our Advantage</h3>
+                        <ul class="highlight">
+                            <li>Verified Partners</li>
+                            <li>Privacy Protection</li>
+                            <li>Premium Experience</li>
+                            <li>Daily Availability</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 29: Risks -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>Risks & Mitigation</h2>
+                <ul>
+                    <li><span class="highlight">Perception:</span> Solved by strict rules, no explicit content, strong brand language.</li>
+                    <li><span class="highlight">Partner Safety:</span> Solved by anonymity, moderation, bans.</li>
+                    <li><span class="highlight">Burnout:</span> Solved by caps per partner, shift work, incentives.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 30: Next Steps -->
+        <div class="slide">
+            <div class="content-box">
+                <h2>The Ask / Next Steps</h2>
+                <ol>
+                    <li>Finalize Brand + Positioning</li>
+                    <li>Recruit & Verify first 20 partners</li>
+                    <li>Launch 1-Day + 7-Day packs first</li>
+                    <li>Run 30-Day Standard as main plan</li>
+                    <li>Upsell Premium daily-call plan</li>
+                </ol>
+                <h3 style="margin-top: 2rem; color: var(--accent); text-align: center;">Goal: 100 paying users in 30 days.</h3>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button onclick="prevSlide()">Previous</button>
+            <button onclick="nextSlide()">Next</button>
+        </div>
+        <div class="slide-counter" id="counter">Slide 1 / 30</div>
+        <div class="progress-bar" id="progress"></div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const counter = document.getElementById('counter');
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            
+            // Update Progress
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+            counter.innerText = `Slide ${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
